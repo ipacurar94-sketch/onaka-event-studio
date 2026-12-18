@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5e9e7"><title>ONAKA Event Studio — Plan 3D</title>
+<style>
+:root{--ink:#493b3d;--muted:#89777a;--pink:#b9788b;--pink2:#f3e3e5;--cream:#fbf7f1;--gold:#b69a67;--line:#eadcda}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px clamp(14px,4vw,40px);background:linear-gradient(120deg,#f4e3e5,#f7efe5);border-bottom:1px solid var(--line)}
+.brand{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#906574}h1{font:500 clamp(26px,4vw,38px) Georgia,serif;margin:4px 0}.sub{color:#806f70;margin:0}
+main{max-width:1250px;margin:auto;padding:16px 12px 50px}button,input,select{font:inherit}button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:9px;padding:9px 12px;cursor:pointer}button:hover{border-color:var(--pink)}button.primary{background:var(--pink);color:white;border-color:var(--pink)}button.danger{color:#a34854;border-color:#e5c4c7}
+nav,.toolbar,.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}nav{margin:12px 0}nav button.active{background:var(--pink);color:#fff}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 3px 14px #60404b08}
+h2{font:500 22px Georgia,serif;margin:0 0 10px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{display:block;color:var(--muted);font-size:13px}input,select{width:100%;margin-top:4px;padding:9px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:white}
+#roomWrap{overflow:auto;border-radius:12px}.room{position:relative;min-width:620px;height:610px;overflow:hidden;border:2px dashed #d9c7c4;border-radius:12px;background-color:#fcf8f5;background-image:radial-gradient(#e7d9d4 1px,transparent 1px);background-size:18px 18px;touch-action:pan-x pan-y}
+.room.view3d{perspective:1100px;background:linear-gradient(145deg,#f8efeb,#eadbd5);background-image:linear-gradient(145deg,#f8efeb,#eadbd5),repeating-linear-gradient(0deg,transparent 0 39px,#e6d6d0 40px),repeating-linear-gradient(90deg,transparent 0 39px,#e6d6d0 40px)}
+.node{position:absolute;transform:translate(-50%,-50%);user-select:none;touch-action:none;cursor:grab}
+.table{width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,#fffaf7 0 48%,#eacbd2 49% 100%);border:3px solid #bd8797;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:5px;box-shadow:0 5px 10px #493b3d20}
+.table.rect{width:160px;height:94px;border-radius:13px}.table.square{width:112px;height:112px;border-radius:12px}
+.view3d .table{box-shadow:0 13px 0 #b88d91,0 19px 22px #493b3d35;transform:translate(-50%,-50%) rotateX(17deg)}
+.table.selected,.decor.selected{outline:3px solid var(--gold);outline-offset:4px}
+.seat{position:absolute;width:25px;height:25px;border-radius:50%;background:#fff;border:2px solid #b69a67;display:flex;align-items:center;justify-content:center;font-size:9px;overflow:hidden;cursor:grab;box-shadow:0 2px 4px #0002}
+.seat.occupied{background:#b9788b;color:white;border-color:#875568;font-size:8px}
+.decor{padding:10px 13px;border:1px solid #bba78f;background:#eee5d9;border-radius:9px;font-size:12px;white-space:nowrap;box-shadow:0 4px 8px #493b3d20}
+.view3d .decor{box-shadow:0 9px 0 #b7a18e,0 14px 15px #493b3d25;transform:translate(-50%,-50%) rotateX(15deg)}
+.guest-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:7px}.guest{border:1px solid var(--line);border-radius:9px;padding:9px;background:#fff;cursor:grab;touch-action:pan-y}.guest.assigned{background:#fbf0f2}.guest small{display:block;color:var(--muted)}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0}.hidden{display:none!important}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#493b3d;color:#fff;padding:10px 16px;border-radius:30px;z-index:20}
+#selectionInfo{min-height:28px}.tableInfo{font-size:11px;color:#76545f;max-width:105px;overflow-wrap:anywhere}
+@media(max-width:600px){.panel{padding:11px}.room{height:540px}.table{width:112px;height:112px}.table.rect{width:140px;height:82px}.seat{width:23px;height:23px}}
+</style></head>
+<body>
+<header><div class="brand">ONAKA · EVENT STUDIO</div><h1>Wedding Planner — Sala 3D</h1><p class="sub">Construiește sala, așază invitații și mută fiecare detaliu exact unde dorești.</p></header>
+<main>
+<nav><button class="active" data-tab="plan">Planul sălii</button><button data-tab="guests">Invitați</button><button data-tab="help">Cum funcționează</button></nav>
+<section id="plan">
+<div class="panel">
+<h2>Adaugă elemente în sală</h2>
+<div class="toolbar">
+<button data-table="round">＋ Masă rotundă</button><button data-table="rect">＋ Masă dreptunghiulară</button><button data-table="square">＋ Masă pătrată</button>
+<button data-decor="Bar">＋ Bar</button><button data-decor="Cocktail bar">＋ Cocktail bar</button><button data-decor="Candy bar">＋ Candy bar</button><button data-decor="Scenă">＋ Scenă</button><button data-decor="Ring de dans">＋ Ring de dans</button><button data-decor="Prezidiu">＋ Prezidiu</button><button data-decor="Cabină foto">＋ Cabină foto</button><button data-decor="Tort">＋ Masa tort</button><button data-decor="Intrare">＋ Intrare</button>
+</div>
+<div class="toolbar" style="margin-top:10px"><button id="toggle3d" class="primary">Vedere 3D: ON</button><button id="deleteSelected" class="danger">Șterge elementul selectat</button><button id="auto">Aranjează mesele</button><button id="clear">Golește sala</button></div>
+<p class="muted" id="selectionInfo">Selectează un element pentru a-l șterge. Ține apăsat și trage pentru a-l muta.</p>
+<div id="roomWrap"><div id="room" class="room view3d"></div></div>
+<p class="muted">Pe telefon: trage mesele și decorul cu degetul. Pentru invitați, trage cartonașul cu numele peste o masă sau peste un scaun.</p>
+</div>
+<div class="panel"><h2>Setările elementului selectat</h2><div class="grid">
+<label>Denumire<input id="editName" placeholder="Selectează o masă sau un element"></label>
+<label>Capacitate masă<input id="editCap" type="number" min="1" max="30" placeholder="Ex. 10"></label>
+</div><div class="row" style="margin-top:9px"><button id="saveEdit" class="primary">Salvează modificările</button><span class="muted">Capacitatea poate fi modificată fără să pierzi invitații.</span></div></div>
+<div class="panel"><div class="row" style="justify-content:space-between"><h2>Invitați repartizați</h2><span class="muted" id="summary">0 / 0</span></div><div id="tableCards"></div></div>
+</section>
+<section id="guests" class="hidden">
+<div class="panel"><h2>Lista invitaților</h2><div class="grid">
+<label>Nume și prenume<input id="guestName" placeholder="Ex. Popescu Maria"></label><label>Grup<select id="guestGroup"><option>Adult</option><option>Copil</option><option>Familie</option><option>VIP</option></select></label>
+</div><div class="row" style="margin-top:10px"><button id="addGuest" class="primary">＋ Adaugă invitat</button><input id="searchGuest" placeholder="Caută invitat..." style="max-width:230px"></div></div>
+<div class="panel"><h2>Trage invitații pe mese</h2><p class="muted">Ține apăsat pe un invitat și trage-l peste masa dorită. Îl poți muta oricând la altă masă.</p><div id="guestList" class="guest-list"></div></div>
+</section>
+<section id="help" class="hidden"><div class="panel"><h2>Ghid rapid</h2><p><b>Adăugare:</b> folosește butoanele pentru mese și elementele sălii. Poți adăuga mai multe baruri sau alte elemente identice.</p><p><b>Mutare:</b> ține apăsat pe obiect și deplasează-l pe plan. Pentru invitați, trage cartonașul pe o masă.</p><p><b>Ștergere:</b> atinge obiectul, apoi apasă „Șterge elementul selectat”. La ștergerea unei mese, invitații devin nealocați, nu sunt șterși.</p><p><b>Salvare:</b> datele se salvează automat în browserul dispozitivului. Folosește același browser pentru a reveni la proiect.</p><p><b>3D:</b> vederea este o simulare 3D în perspectivă CSS, nu un model CAD fotorealist.</p></div></section>
+</main><div id="toast" class="toast hidden"></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),KEY='onaka_event_studio_3d_v2';
+let data={tables:[],decor:[],guests:[]},selected=null,drag=null,three=true;
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2100)}
+function assigned(tid){return data.guests.filter(g=>g.tableId===tid)}
+function addTable(type){let n=data.tables.length;let t={id:id(),kind:'table',type,name:'Masa '+(n+1),capacity:type==='round'?10:type==='rect'?8:6,x:20+(n%4)*20,y:22+Math.floor(n/4)*34};data.tables.push(t);selected=t.id;save();render()}
+function addDecor(label){let n=data.decor.length,o={id:id(),kind:'decor',name:label,x:18+(n%4)*20,y:78-Math.floor(n/4)*13};data.decor.push(o);selected=o.id;save();render()}
+function all(){return [...data.tables,...data.decor]}
+function getSelected(){return all().find(o=>o.id===selected)}
+function render(){
+ const room=$('room');room.innerHTML='';room.classList.toggle('view3d',three);
+ data.tables.forEach(t=>{
+  const wrap=document.createElement('div');wrap.className='node table '+t.type+(selected===t.id?' selected':'');wrap.style.left=t.x+'%';wrap.style.top=t.y+'%';wrap.dataset.id=t.id;
+  wrap.innerHTML=`<b>${esc(t.name)}</b><span class="tableInfo">${assigned(t.id).length}/${t.capacity} locuri</span>`;
+  const count=Math.min(t.capacity,12),rx=t.type==='rect'?82:t.type==='square'?62:72,ry=t.type==='rect'?54:t.type==='square'?62:72;
+  for(let i=0;i<count;i++){let g=assigned(t.id)[i],a=(Math.PI*2*i/count)-Math.PI/2,s=document.createElement('div');s.className='seat'+(g?' occupied':'');s.style.left=`calc(50% + ${Math.cos(a)*rx}px)`;s.style.top=`calc(50% + ${Math.sin(a)*ry}px)`;s.style.transform='translate(-50%,-50%)';s.textContent=g?initials(g.name):String(i+1);s.title=g?g.name:'Loc liber';wrap.append(s)}
+  wrap.addEventListener('click',e=>{if(drag?.moved)return;selected=t.id;updateSelection();render();});makeDraggable(wrap,t);wrap.addEventListener('dragover',e=>e.preventDefault());wrap.addEventListener('drop',e=>{e.preventDefault();let gid=e.dataTransfer.getData('text/plain');assign(gid,t.id)});room.append(wrap);
+ });
+ data.decor.forEach(o=>{let n=document.createElement('div');n.className='node decor'+(selected===o.id?' selected':'');n.style.left=o.x+'%';n.style.top=o.y+'%';n.textContent=o.name;n.dataset.id=o.id;n.onclick=()=>{if(drag?.moved)return;selected=o.id;updateSelection();render()};makeDraggable(n,o);room.append(n)});
+ $('summary').textContent=data.guests.filter(g=>g.tableId).length+' / '+data.guests.length+' repartizați';
+ $('tableCards').innerHTML=data.tables.map(t=>`<div class="card"><b>${esc(t.name)}</b> — ${assigned(t.id).length}/${t.capacity}<div class="muted">${assigned(t.id).map(g=>esc(g.name)).join(' · ')||'Niciun invitat'}</div></div>`).join('')||'<p class="muted">Adaugă prima masă.</p>';
+ updateSelection();renderGuests();
+}
+function initials(n){return n.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()}
+function updateSelection(){let o=getSelected();$('selectionInfo').textContent=o?'Selectat: '+o.name+' — '+(o.kind==='table'?'masă':'element sală')+'. Îl poți muta sau șterge.':'Niciun element selectat.';$('editName').value=o?.name||'';$('editCap').value=o?.kind==='table'?o.capacity:'';$('editCap').disabled=!o||o.kind!=='table';$('editName').disabled=!o}
+function makeDraggable(node,obj){
+ node.addEventListener('pointerdown',e=>{if(e.target.classList.contains('seat'))return;drag={obj,x:e.clientX,y:e.clientY,ox:obj.x,oy:obj.y,moved:false};try{node.setPointerCapture(e.pointerId)}catch(_){}});
+ node.addEventListener('pointermove',e=>{if(!drag||drag.obj!==obj)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;if(!drag.moved)return;let r=$('room').getBoundingClientRect();obj.x=Math.max(5,Math.min(95,drag.ox+dx/r.width*100));obj.y=Math.max(7,Math.min(93,drag.oy+dy/r.height*100));node.style.left=obj.x+'%';node.style.top=obj.y+'%'});
+ node.addEventListener('pointerup',()=>{if(drag?.obj===obj){let moved=drag.moved;drag=null;if(moved){selected=obj.id;save();render()}}});
+}
+function assign(gid,tid){let g=data.guests.find(x=>x.id===gid),t=data.tables.find(x=>x.id===tid);if(!g||!t)return;if(g.tableId!==tid&&assigned(tid).length>=t.capacity){toast('Masa este plină. Mărește capacitatea sau alege altă masă.');return}g.tableId=tid;save();render();toast(g.name+' a fost mutat la '+t.name)}
+function renderGuests(){let q=$('searchGuest').value.toLowerCase();$('guestList').innerHTML=data.guests.filter(g=>g.name.toLowerCase().includes(q)).map(g=>`<div class="guest ${g.tableId?'assigned':''}" draggable="true" data-guest="${g.id}"><b>${esc(g.name)}</b><small>${esc(g.group)} · ${g.tableId?esc(data.tables.find(t=>t.id===g.tableId)?.name||'Masă'):'Fără masă'}</small><div class="row" style="margin-top:5px"><select data-move="${g.id}"><option value="">Fără masă</option>${data.tables.map(t=>`<option value="${t.id}" ${g.tableId===t.id?'selected':''}>${esc(t.name)} (${assigned(t.id).length}/${t.capacity})</option>`).join('')}</select><button class="danger" data-delguest="${g.id}">Șterge</button></div></div>`).join('')||'<p class="muted">Nu există invitați.</p>';
+ document.querySelectorAll('[data-guest]').forEach(n=>n.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',n.dataset.guest)));
+ document.querySelectorAll('[data-move]').forEach(s=>s.onchange=()=>{let g=data.guests.find(x=>x.id===s.dataset.move);if(!s.value){g.tableId=null;save();render()}else assign(g.id,s.value)});
+ document.querySelectorAll('[data-delguest]').forEach(b=>b.onclick=()=>{data.guests=data.guests.filter(g=>g.id!==b.dataset.delguest);save();render()});
+}
+document.querySelectorAll('[data-table]').forEach(b=>b.onclick=()=>addTable(b.dataset.table));
+document.querySelectorAll('[data-decor]').forEach(b=>b.onclick=()=>addDecor(b.dataset.decor));
+$('deleteSelected').onclick=()=>{let o=getSelected();if(!o){toast('Selectează mai întâi un element.');return}if(o.kind==='table'){data.guests.forEach(g=>{if(g.tableId===o.id)g.tableId=null});data.tables=data.tables.filter(x=>x.id!==o.id)}else data.decor=data.decor.filter(x=>x.id!==o.id);selected=null;save();render();toast('Element șters.')};
+$('saveEdit').onclick=()=>{let o=getSelected();if(!o)return;o.name=$('editName').value.trim()||o.name;if(o.kind==='table'){let cap=Math.max(1,Math.min(30,+$('editCap').value||1));if(assigned(o.id).length>cap){toast('Capacitatea nu poate fi mai mică decât numărul invitaților.');return}o.capacity=cap}save();render();toast('Modificări salvate.')};
+$('toggle3d').onclick=()=>{three=!three;$('toggle3d').textContent='Vedere 3D: '+(three?'ON':'OFF');render()};
+$('auto').onclick=()=>{data.tables.forEach((t,i)=>{t.x=14+(i%5)*18;t.y=20+Math.floor(i/5)*30});save();render()};
+$('clear').onclick=()=>{if(confirm('Golești toate mesele și elementele din sală? Invitații rămân în listă, fără masă.')){data.tables=[];data.decor=[];data.guests.forEach(g=>g.tableId=null);selected=null;save();render()}};
+$('addGuest').onclick=()=>{let name=$('guestName').value.trim();if(!name){toast('Scrie numele invitatului.');return}data.guests.push({id:id(),name,group:$('guestGroup').value,tableId:null});$('guestName').value='';save();render();toast('Invitat adăugat.')};
+$('guestName').addEventListener('keydown',e=>{if(e.key==='Enter')$('addGuest').click()});$('searchGuest').oninput=renderGuests;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['plan','guests','help'].forEach(x=>$(x).classList.toggle('hidden',x!==b.dataset.tab));if(b.dataset.tab==='plan')render()});
+$('room').addEventListener('dragover',e=>e.preventDefault());
+$('room').addEventListener('drop',e=>{let node=e.target.closest('.table');if(node)return;let gid=e.dataTransfer.getData('text/plain');let g=data.guests.find(x=>x.id===gid);if(g){g.tableId=null;save();render();toast('Invitatul a fost lăsat fără masă.')}});
+try{let old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&Array.isArray(old.tables))data=old}catch(e){}
+render();
+})();
+</script></body></html>
