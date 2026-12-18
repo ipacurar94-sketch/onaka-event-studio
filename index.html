@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5e9e7"><title>Onaka Wedding Planner</title>
+<style>
+:root{--ink:#493b3d;--muted:#89777a;--pink:#b9788b;--pink2:#f3e3e5;--cream:#fbf7f1;--gold:#b69a67;--line:#eadcda;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(120deg,#f4e3e5,#f7efe5);padding:24px clamp(16px,4vw,48px);border-bottom:1px solid var(--line)}
+.brand{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#906574}.headrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(25px,4vw,38px);margin:5px 0}.sub{color:#806f70;margin:0}
+main{max-width:1250px;margin:auto;padding:20px clamp(12px,3vw,30px) 50px}
+button,input,select,textarea{font:inherit}button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:9px;padding:9px 13px;cursor:pointer}button:hover{border-color:var(--pink)}button.primary{background:var(--pink);border-color:var(--pink);color:white}button.danger{color:#a34854}button:disabled{opacity:.5;cursor:not-allowed}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}nav button.active{background:var(--pink);color:white;border-color:var(--pink)}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 3px 14px #60404b08}
+h2{font:500 22px Georgia,serif;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:11px}
+label{display:block;font-size:13px;color:var(--muted)}input,select,textarea{display:block;width:100%;margin-top:5px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:0}textarea{min-height:75px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{justify-content:space-between}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#fbf5f4;border-radius:11px;padding:13px}.stat b{display:block;font-size:23px;font-weight:600}.hidden{display:none!important}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.event-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}.event-card h3{font-family:Georgia,serif;font-size:19px;font-weight:500}.tag{display:inline-block;background:var(--pink2);color:#805568;padding:3px 8px;border-radius:30px;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.room{position:relative;min-height:480px;overflow:hidden;border:2px dashed #d9c7c4;border-radius:12px;background-color:#fcf8f5;background-image:radial-gradient(#e7d9d4 1px,transparent 1px);background-size:18px 18px;touch-action:pan-y}
+.table-node{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;background:#f4e3e7;border:2px solid #c48b9b;color:#654451;width:105px;height:105px;border-radius:50%;cursor:grab;touch-action:none;user-select:none;text-align:center;padding:5px}
+.table-node.rect{width:145px;height:82px;border-radius:10px}.table-node.square{width:100px;height:100px;border-radius:12px}.table-node.selected{outline:3px solid var(--gold);outline-offset:3px}
+.decor{position:absolute;transform:translate(-50%,-50%);background:#eee5d9;border:1px solid #c8b7a3;border-radius:8px;padding:8px 12px;font-size:12px;touch-action:none;user-select:none;cursor:grab;white-space:nowrap}
+.guestrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;border-bottom:1px solid var(--line)}.guestrow:last-child{border:0}.guestrow small{display:block;color:var(--muted)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#493b3d;color:white;padding:10px 16px;border-radius:30px;z-index:10;box-shadow:0 4px 20px #0002}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.room{min-height:420px}.table-node{width:85px;height:85px;font-size:12px}.table-node.rect{width:115px;height:70px}.table-node.square{width:82px;height:82px}th,td{padding:7px 4px}}
+@media print{header,nav,.no-print,footer{display:none!important}body{background:white}.panel{box-shadow:none;border:0}.room{break-inside:avoid}}
+</style></head>
+<body>
+<header><div class="headrow"><div><div class="brand">Onaka · Event Studio</div><h1>Wedding Planner</h1><p class="sub">Organizează fiecare poveste, de la invitați la ultimul detaliu.</p></div><div class="tag">CREAM · BLUSH · GOLD</div></div></header>
+<main>
+<nav class="no-print" id="nav">
+<button class="active" data-page="dashboard">Evenimente</button><button data-page="details">Detalii eveniment</button><button data-page="guests">Invitați</button><button data-page="seating">Planul sălii</button><button data-page="reports">Rapoarte & export</button>
+</nav>
+<section id="dashboard">
+<div class="panel"><div class="row between"><div><h2>Portofoliul meu</h2><div class="muted">Creează un proiect separat pentru fiecare cuplu.</div></div><button class="primary" id="newEvent">+ Eveniment nou</button></div></div>
+<div class="stats panel"><div class="stat"><b id="sEvents">0</b><span class="muted">Evenimente</span></div><div class="stat"><b id="sGuests">0</b><span class="muted">Invitați</span></div><div class="stat"><b id="sTables">0</b><span class="muted">Mese</span></div><div class="stat"><b id="sAssigned">0</b><span class="muted">Repartizați</span></div></div>
+<div id="eventCards" class="cards"></div>
+</section>
+<section id="details" class="hidden">
+<div class="panel"><h2>Datele evenimentului</h2><div class="grid">
+<label>Numele proiectului<input id="eTitle" placeholder="Nuntă Ana & Mihai"></label><label>Numele mirilor<input id="eCouple" placeholder="Ana și Mihai"></label><label>Data nunții<input id="eDate" type="date"></label><label>Locația<input id="eVenue" placeholder="Restaurant / sală"></label><label>Localitatea<input id="eCity" placeholder="Oradea"></label><label>Număr estimat invitați<input id="eEstimate" type="number" min="0"></label>
+</div><label style="margin-top:10px">Note despre eveniment<textarea id="eNotes" placeholder="Tematică, cerințe, detalii importante..."></textarea></label><div class="row" style="margin-top:12px"><button class="primary" id="saveDetails">Salvează detaliile</button><span class="muted" id="activeLabel"></span></div></div>
+</section>
+<section id="guests" class="hidden">
+<div class="panel"><h2>Lista invitaților</h2><div class="grid">
+<label>Nume și prenume<input id="gName" placeholder="Ex. Popescu Maria"></label><label>Categorie<select id="gGroup"><option>Adult</option><option>Copil</option><option>Familie</option><option>Furnizor</option></select></label><label>Meniu<select id="gMeal"><option>Normal</option><option>Vegetarian</option><option>Vegan</option><option>Copil</option><option>Altul</option></select></label><label>Grup / familie (opțional)<input id="gFamily" placeholder="Familia Popescu"></label></div><div class="row" style="margin-top:12px"><button class="primary" id="addGuest">+ Adaugă invitat</button><input id="gSearch" style="max-width:260px;margin:0" placeholder="Caută invitat..."></div></div>
+<div class="panel"><div class="row between"><h3>Invitați în proiect</h3><span class="tag" id="guestTotal">0 persoane</span></div><div id="guestRows"></div></div>
+</section>
+<section id="seating" class="hidden">
+<div class="panel"><div class="row between"><div><h2>Planul sălii</h2><div class="muted">Trage mesele și elementele pentru a le poziționa. Selectează un invitat, apoi atinge masa.</div></div><div class="row no-print"><button id="addRound">+ Rotundă</button><button id="addRect">+ Dreptunghi</button><button id="addSquare">+ Pătrată</button></div></div>
+<div class="row no-print" style="margin:10px 0"><button id="addDance">+ Ring dans</button><button id="addStage">+ Scenă</button><button id="addBar">+ Bar</button><button id="addPres">+ Prezidiu</button><button id="autoArrange">Aranjează automat</button></div>
+<div class="room" id="room"></div><div class="muted" style="margin-top:7px">Pe telefon: ține apăsat pe masă sau element și deplasează-l. Atinge masa pentru a repartiza invitatul selectat.</div></div>
+<div class="panel"><div class="row between"><h3>Mese și repartizare</h3><span class="muted" id="seatSummary"></span></div><div id="tableCards" class="cards"></div></div>
+</section>
+<section id="reports" class="hidden">
+<div class="panel"><h2>Rapoarte eveniment</h2><div id="reportSummary"></div><div class="row no-print" style="margin-top:14px"><button class="primary" id="printPlan">Printează / Salvează PDF</button><button id="csvExport">Exportă invitați CSV</button><button id="jsonExport">Descarcă proiect JSON</button><label style="max-width:220px">Importă proiect JSON<input id="jsonImport" type="file" accept=".json,application/json"></label></div></div>
+<div class="panel"><h3>Lista invitaților pe mese</h3><div id="byTable"></div></div><div class="panel"><h3>Invitați fără loc alocat</h3><div id="unassigned"></div></div>
+</section>
+</main><footer>ONAKA WEDDING PLANNER · Proiectele sunt păstrate local în acest browser. Exportă periodic o copie de siguranță.</footer><div id="toast" class="toast hidden"></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);let db={events:[]},active=null,selectedGuest=null,selectedObj=null,drag=null;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2300)}
+function persist(){try{localStorage.setItem('onakaWeddingPlanner_v1',JSON.stringify(db));}catch(e){toast('Spațiu de salvare indisponibil. Exportă proiectul JSON.');}}
+function load(){try{let x=JSON.parse(localStorage.getItem('onakaWeddingPlanner_v1')||'null');if(x&&Array.isArray(x.events))db=x;}catch(e){}}
+function ev(){return db.events.find(x=>x.id===active)}
+function ensure(){if(!ev()){toast('Creează sau selectează un eveniment mai întâi.');page('dashboard');return false}return true}
+function page(p){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==p));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(p==='dashboard')renderDashboard();if(p==='details')fillDetails();if(p==='guests')renderGuests();if(p==='seating')renderSeating();if(p==='reports')renderReports()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.page!=='dashboard'&&!ensure())return;page(b.dataset.page)});
+function createEvent(){let e={id:uid(),title:'Nuntă nouă',couple:'',date:'',venue:'',city:'',estimate:0,notes:'',guests:[],tables:[],decor:[]};db.events.push(e);active=e.id;persist();page('details');toast('Proiect creat. Completează detaliile.')}
+$('newEvent').onclick=createEvent;
+function renderDashboard(){let all=db.events;$('sEvents').textContent=all.length;$('sGuests').textContent=all.reduce((a,e)=>a+e.guests.length,0);$('sTables').textContent=all.reduce((a,e)=>a+e.tables.length,0);$('sAssigned').textContent=all.reduce((a,e)=>a+e.guests.filter(g=>g.tableId).length,0);
+$('eventCards').innerHTML=all.map(e=>`<article class="event-card"><span class="tag">${e.date||'Dată nesetată'}</span><h3>${esc(e.title)}</h3><div class="muted">${esc(e.couple)} · ${esc(e.venue||'Locație nesetată')}</div><p class="muted">${e.guests.length} invitați · ${e.tables.length} mese</p><div class="row"><button class="primary" data-open="${e.id}">Deschide proiectul</button><button class="danger" data-delete="${e.id}">Șterge</button></div></article>`).join('')||'<div class="panel muted">Nu ai încă evenimente. Apasă „Eveniment nou” pentru a începe.</div>';
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{active=b.dataset.open;page('details')});document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Ștergi definitiv acest proiect?')){db.events=db.events.filter(e=>e.id!==b.dataset.delete);if(active===b.dataset.delete)active=null;persist();renderDashboard()}})}
+function fillDetails(){if(!ensure())return;let e=ev();[['eTitle','title'],['eCouple','couple'],['eDate','date'],['eVenue','venue'],['eCity','city'],['eEstimate','estimate'],['eNotes','notes']].forEach(([id,k])=>$(id).value=e[k]??'');$('activeLabel').textContent='Proiect: '+e.title}
+$('saveDetails').onclick=()=>{if(!ensure())return;let e=ev();[['eTitle','title'],['eCouple','couple'],['eDate','date'],['eVenue','venue'],['eCity','city'],['eEstimate','estimate'],['eNotes','notes']].forEach(([id,k])=>e[k]=$(id).value);persist();renderDashboard();toast('Detaliile au fost salvate.')};
+$('addGuest').onclick=()=>{if(!ensure())return;let name=$('gName').value.trim();if(!name){toast('Introdu numele invitatului.');return}ev().guests.push({id:uid(),name,group:$('gGroup').value,meal:$('gMeal').value,family:$('gFamily').value.trim(),tableId:null});$('gName').value='';$('gFamily').value='';persist();renderGuests();toast('Invitat adăugat.')};
+$('gName').addEventListener('keydown',e=>{if(e.key==='Enter')$('addGuest').click()});$('gSearch').oninput=renderGuests;
+function renderGuests(){if(!ensure())return;let e=ev(),q=$('gSearch').value.toLowerCase();$('guestTotal').textContent=e.guests.length+' persoane';let list=e.guests.filter(g=>g.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'ro'));$('guestRows').innerHTML=list.map(g=>`<div class="guestrow"><div><b>${esc(g.name)}</b><small>${esc(g.group)} · ${esc(g.meal)} · ${esc(g.family||'Fără grup')} · ${g.tableId?'Masa '+(e.tables.find(t=>t.id===g.tableId)?.name||''):'Fără masă'}</small></div><div class="row"><button data-assign="${g.id}">${selectedGuest===g.id?'Selectat':'Așază'}</button><button data-editguest="${g.id}">Editează</button><button class="danger" data-delguest="${g.id}">×</button></div></div>`).join('')||'<p class="muted">Nu există invitați care să corespundă căutării.</p>';
+document.querySelectorAll('[data-assign]').forEach(b=>b.onclick=()=>{selectedGuest=selectedGuest===b.dataset.assign?null:b.dataset.assign;toast(selectedGuest?'Invitat selectat. Deschide planul și atinge masa.':'Selecție anulată.');renderGuests()});
+document.querySelectorAll('[data-editguest]').forEach(b=>b.onclick=()=>{let g=e.guests.find(x=>x.id===b.dataset.editguest),n=prompt('Numele invitatului:',g.name);if(n===null)return;if(!n.trim())return toast('Numele nu poate fi gol.');g.name=n.trim();let f=prompt('Grup / familie:',g.family||'');if(f!==null)g.family=f;persist();renderGuests()});
+document.querySelectorAll('[data-delguest]').forEach(b=>b.onclick=()=>{if(confirm('Ștergi invitatul?')){e.guests=e.guests.filter(g=>g.id!==b.dataset.delguest);if(selectedGuest===b.dataset.delguest)selectedGuest=null;persist();renderGuests()}})}
+function addTable(type){if(!ensure())return;let e=ev(),n=e.tables.length;let t={id:uid(),name:'Masa '+(n+1),type,capacity:type==='round'?10:type==='rect'?8:6,x:20+(n%4)*21,y:22+Math.floor(n/4)*34};e.tables.push(t);persist();renderSeating()}
+$('addRound').onclick=()=>addTable('round');$('addRect').onclick=()=>addTable('rect');$('addSquare').onclick=()=>addTable('square');
+function addDecor(label){if(!ensure())return;let e=ev(),i=e.decor.length;e.decor.push({id:uid(),label,x:18+(i%4)*21,y:85});persist();renderSeating()}
+$('addDance').onclick=()=>addDecor('Ring de dans');$('addStage').onclick=()=>addDecor('Scenă');$('addBar').onclick=()=>addDecor('Bar');$('addPres').onclick=()=>addDecor('Prezidiu');
+function assigned(id){return ev().guests.filter(g=>g.tableId===id)}
+function renderSeating(){if(!ensure())return;let e=ev(),room=$('room');room.innerHTML='';
+e.tables.forEach(t=>{let n=document.createElement('div');n.className='table-node '+t.type+(selectedObj===t.id?' selected':'');n.style.left=t.x+'%';n.style.top=t.y+'%';n.innerHTML=`<b>${esc(t.name)}</b><span>${assigned(t.id).length}/${t.capacity} locuri</span>`;n.addEventListener('click',()=>{if(drag?.moved)return;selectedObj=t.id;if(selectedGuest){let g=e.guests.find(x=>x.id===selectedGuest);if(g&&assigned(t.id).length>=t.capacity&&g.tableId!==t.id){toast('Masa este plină.');return}g.tableId=t.id;selectedGuest=null;persist();toast('Invitat repartizat.')}renderSeating()});makeMove(n,t);room.append(n)});
+e.decor.forEach(d=>{let n=document.createElement('div');n.className='decor';n.textContent=d.label;n.style.left=d.x+'%';n.style.top=d.y+'%';makeMove(n,d);n.onclick=()=>{if(!drag?.moved){selectedObj=d.id;renderSeating()}};room.append(n)});
+$('seatSummary').textContent=e.guests.filter(g=>g.tableId).length+' / '+e.guests.length+' invitați repartizați';
+$('tableCards').innerHTML=e.tables.map(t=>`<div class="event-card"><div class="row between"><b>${esc(t.name)}</b><span class="tag">${assigned(t.id).length}/${t.capacity}</span></div><div class="muted">${t.type==='round'?'Rotundă':t.type==='rect'?'Dreptunghiulară':'Pătrată'}</div><label>Nume masă<input data-tname="${t.id}" value="${esc(t.name)}"></label><label>Capacitate<input data-tcap="${t.id}" type="number" min="1" max="40" value="${t.capacity}"></label><div class="muted">${assigned(t.id).map(g=>esc(g.name)).join(' · ')||'Niciun invitat'}</div><div class="row"><button data-remove-table="${t.id}">Șterge masa</button><button data-unseat="${t.id}">Eliberează</button></div></div>`).join('')||'<p class="muted">Adaugă mese folosind butoanele de mai sus.</p>';
+document.querySelectorAll('[data-tname]').forEach(i=>i.onchange=()=>{t=e.tables.find(x=>x.id===i.dataset.tname);t.name=i.value;persist();renderSeating()});
+document.querySelectorAll('[data-tcap]').forEach(i=>i.onchange=()=>{let t=e.tables.find(x=>x.id===i.dataset.tcap),v=Math.max(1,Math.min(40,+i.value||1));if(assigned(t.id).length>v){toast('Capacitatea este mai mică decât invitații repartizați.');i.value=t.capacity;return}t.capacity=v;persist();renderSeating()});
+document.querySelectorAll('[data-remove-table]').forEach(b=>b.onclick=()=>{if(confirm('Ștergi masa? Invitații vor rămâne fără loc.')){e.guests.forEach(g=>{if(g.tableId===b.dataset.removeTable)g.tableId=null});e.tables=e.tables.filter(t=>t.id!==b.dataset.removeTable);persist();renderSeating()}});
+document.querySelectorAll('[data-unseat]').forEach(b=>b.onclick=()=>{e.guests.forEach(g=>{if(g.tableId===b.dataset.unseat)g.tableId=null});persist();renderSeating()});
+}
+function makeMove(node,obj){node.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={obj,startX:e.clientX,startY:e.clientY,x:obj.x,y:obj.y,moved:false};node.setPointerCapture(e.pointerId)});node.addEventListener('pointermove',e=>{if(!drag||drag.obj!==obj)return;let dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;if(!drag.moved)return;let r=$('room').getBoundingClientRect();obj.x=Math.max(4,Math.min(96,drag.x+dx/r.width*100));obj.y=Math.max(5,Math.min(95,drag.y+dy/r.height*100));node.style.left=obj.x+'%';node.style.top=obj.y+'%'});node.addEventListener('pointerup',()=>{if(drag&&drag.obj===obj){let moved=drag.moved;drag=null;if(moved){persist();setTimeout(()=>{if($('seating').classList.contains('hidden')===false)renderSeating()},40)}}});}
+$('autoArrange').onclick=()=>{if(!ensure())return;ev().tables.forEach((t,i)=>{t.x=14+(i%5)*18;t.y=20+Math.floor(i/5)*32});persist();renderSeating()};
+function renderReports(){if(!ensure())return;let e=ev(),assignedCount=e.guests.filter(g=>g.tableId).length,capacity=e.tables.reduce((a,t)=>a+t.capacity,0);$('reportSummary').innerHTML=`<p><b>${esc(e.title)}</b> · ${esc(e.couple)}</p><p>${esc(e.date||'Dată nesetată')} · ${esc(e.venue)} · ${esc(e.city)}</p><p>Invitați: <b>${e.guests.length}</b> · Repartizați: <b>${assignedCount}</b> · Fără masă: <b>${e.guests.length-assignedCount}</b></p><p>Mese: <b>${e.tables.length}</b> · Locuri totale: <b>${capacity}</b> · Locuri libere: <b>${Math.max(0,capacity-assignedCount)}</b></p>`;
+$('byTable').innerHTML=e.tables.map(t=>`<h3>${esc(t.name)} (${assigned(t.id).length}/${t.capacity})</h3><p>${assigned(t.id).map(g=>esc(g.name)+' – '+esc(g.meal)).join('<br>')||'Niciun invitat repartizat'}</p>`).join('')||'<p class="muted">Nu există mese.</p>';
+$('unassigned').innerHTML=e.guests.filter(g=>!g.tableId).map(g=>esc(g.name)).join('<br>')||'Toți invitații au loc alocat.'}
+$('printPlan').onclick=()=>{renderReports();window.print()};
+$('csvExport').onclick=()=>{let e=ev(),rows=[['Nume','Categorie','Meniu','Familie','Masă'],...e.guests.map(g=>[g.name,g.group,g.meal,g.family,e.tables.find(t=>t.id===g.tableId)?.name||'Fără masă'])];download('onaka-invitati.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')};
+function download(name,data,type){let blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
+$('jsonExport').onclick=()=>download('onaka-proiect-'+(ev()?.title||'nunta').replace(/[^a-z0-9]/gi,'-')+'.json',JSON.stringify(ev(),null,2),'application/json');
+$('jsonImport').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!obj||!Array.isArray(obj.guests)||!Array.isArray(obj.tables))throw Error();obj.id=uid();db.events.push(obj);active=obj.id;persist();page('details');toast('Proiect importat.')}catch(err){toast('Fișier JSON invalid.')}e.target.value=''};
+load();renderDashboard();if(db.events.length){active=db.events[0].id}
+})();
+</script></body></html>
