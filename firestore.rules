@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore { match /databases/{database}/documents {
+function signed(){return request.auth != null;}
+function own(uid){return signed() && request.auth.uid == uid;}
+function admin(){return signed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));}
+function paid(uid){return own(uid) && exists(/databases/$(database)/documents/subscriptions/$(uid)) && get(/databases/$(database)/documents/subscriptions/$(uid)).data.until > request.time;}
+match /admins/{uid}{allow get: if own(uid); allow write,list: if false;}
+match /subscriptions/{uid}{allow get: if own(uid)||admin(); allow create,update: if admin() && request.resource.data.keys().hasOnly(['until']) && request.resource.data.until is timestamp;}
+match /requests/{uid}{allow read: if own(uid)||admin(); allow create,update: if own(uid) && request.resource.data.keys().hasOnly(['email','created']) && request.resource.data.email == request.auth.token.email && request.resource.data.created == request.time;}
+match /users/{uid}/projects/{project}{allow read,write: if own(uid) && (admin()||paid(uid));}
+}}
