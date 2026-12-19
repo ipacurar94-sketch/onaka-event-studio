@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f5e9e7">
+<title>ONAKA · Invitație și Portal</title>
+<style>
+:root{--accent:#b9788b;--ink:#493b3d;--muted:#806f70;--line:#eadcda;--cream:#fbf7f1}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#f1e0e3,#fbf7f0 55%);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(700px,100%);margin:auto;padding:20px 14px 36px}.brand{text-align:center;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#9b6176;margin:22px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin:12px 0;box-shadow:0 6px 24px #70505a0d}
+.hero{text-align:center;padding:35px 20px;background:linear-gradient(155deg,#fff,#f8eeeb);border-top:5px solid var(--accent)}
+h1{font:500 clamp(29px,7vw,47px)/1.2 Georgia,serif;margin:12px 0}h2{font:500 24px Georgia,serif;margin:0 0 12px}h3{font-size:16px;margin:10px 0 6px}
+label{display:block;color:var(--muted);font-size:14px;margin:10px 0}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;margin-top:5px;border:1px solid var(--line);border-radius:9px;padding:11px;background:#fff;color:var(--ink);min-width:0}textarea{min-height:95px}
+button,.button{background:var(--accent);border:1px solid var(--accent);color:white;padding:11px 15px;border-radius:9px;cursor:pointer;text-decoration:none;display:inline-block}button.secondary{color:var(--ink);background:#fff;border-color:var(--line)}button:disabled{opacity:.55}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.muted{color:var(--muted);font-size:14px}.tag{display:inline-block;background:#f4e3e5;padding:4px 10px;border-radius:20px;font-size:13px;color:#8f5d6e}.item{padding:10px 0;border-bottom:1px solid var(--line)}.swatch{display:inline-block;border:1px solid var(--line);width:29px;height:29px;border-radius:50%;margin:3px}
+#status{white-space:pre-wrap;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+[hidden]{display:none!important}.pre{white-space:pre-wrap;overflow-wrap:anywhere}footer{text-align:center;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body><main><div class="brand">ONAKA · Events Studio</div><p id="status" role="status">Se încarcă...</p>
+<section id="guest" hidden>
+<div class="card hero"><span class="tag">Invitație personală</span><h1 id="gTitle"></h1><p id="gName"></p><p id="gMessage" class="pre"></p><h3 id="gDate"></h3><p id="gVenue"></p><span id="gTable" class="tag" hidden></span></div>
+<div class="card" id="rsvpCard"><h2>Confirmă prezența</h2><p id="gDeadline" class="muted"></p><label>Vei participa?<select id="response"><option value="">Alege răspunsul</option><option value="yes">Da, cu drag!</option><option value="no">Nu pot participa</option></select></label><label>Meniu<select id="meal"><option>Normal</option><option>Vegetarian</option><option>Vegan</option><option>Copil</option><option>Altul</option></select></label><label>Alergii / observații alimentare (opțional, doar dacă dorești să le comunici organizatorului)<textarea id="allergies" maxlength="300"></textarea></label><button id="submitRSVP">Trimite răspunsul</button><p class="muted" id="rsvpStatus"></p></div>
+<div class="card" id="galleryCard" hidden><h2>Trimite o amintire</h2><p class="muted">Încarcă maximum 3 fotografii. Ele sunt trimise privat organizatorului, nu sunt vizibile public. O imagine per loc de încărcare; alege un loc liber.</p><label>Loc fotografie<select id="slot"><option value="1">Fotografia 1</option><option value="2">Fotografia 2</option><option value="3">Fotografia 3</option></select></label><label>Alege o fotografie<input id="guestPhoto" type="file" accept="image/*"></label><label><input id="photoConsent" type="checkbox" style="width:auto"> Doresc să trimit această fotografie organizatorului.</label><button id="upload">Trimite fotografia</button><p id="uploadStatus" class="muted"></p></div>
+</section>
+<section id="couple" hidden>
+<div class="card" id="portalLogin"><h2>Portal privat pentru miri</h2><p class="muted">Intră cu adresa de e-mail căreia organizatorul i-a acordat acces. Contul trebuie verificat prin e-mail.</p><label>Email<input id="email" type="email" autocomplete="email"></label><label>Parolă<input id="password" type="password" autocomplete="current-password"></label><div class="row"><button id="signin">Autentificare</button><button class="secondary" id="signup">Cont nou</button><button class="secondary" id="reset">Resetare parolă</button></div></div>
+<div class="card" id="verify" hidden><p>Verifică adresa de e-mail înainte de a deschide proiectul.</p><div class="row"><button id="sendVerify">Trimite e-mail de verificare</button><button class="secondary" id="recheck">Am verificat</button><button class="secondary" id="logoutVerify">Ieșire</button></div></div>
+<div id="portalProject" hidden><div class="card"><div class="row" style="justify-content:space-between"><span class="tag">Proiectul vostru</span><button class="secondary" id="logout">Ieșire</button></div><h1 id="pTitle"></h1><p id="pDate"></p><p class="muted">Informațiile reflectă ultima actualizare publicată de wedding planner.</p><button class="secondary" id="refreshPortal">Actualizează</button></div><div id="pContent"></div><div class="card"><h2>Feedback pentru organizator</h2><label>Mesaj privat<textarea id="feedback" maxlength="2000" placeholder="Observații, preferințe, aprobări"></textarea></label><button id="sendFeedback">Salvează feedbackul</button></div></div>
+</section><footer>ONAKA Events Studio</footer></main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,signOut,reload,getIdToken} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,updateDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const app=initializeApp({apiKey:'AIzaSyChrI1ryJi6tu6ikTNS174yv80-0NsTzd8',authDomain:'onaka-events-studio.firebaseapp.com',projectId:'onaka-events-studio',storageBucket:'onaka-events-studio.firebasestorage.app',messagingSenderId:'538891390524',appId:'1:538891390524:web:5b99cfc1a11f6bad17fd39'});
+const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+auth.languageCode='ro';
+const qs=new URLSearchParams(location.search),invite=qs.get('invite'),couple=qs.get('couple');
+const good=t=>typeof t==='string'&&/^[a-f0-9]{48}$/.test(t);
+const msg=s=>$('status').textContent=s;
+const text=(id,s)=>$(id).textContent=String(s??'');
+const money=n=>(+n||0).toLocaleString('ro-RO')+' lei';
+function bind(id,fn,status='status'){$(id).onclick=async()=>{let b=$(id);b.disabled=true;try{await fn()}catch(err){text(status,'Operațiune nereușită. '+(err.code==='permission-denied'?'Accesul a expirat, linkul a fost revocat ori locul foto este deja ocupat.':err.message))}finally{b.disabled=false}}}
+async function jpg(file){
+ if(!file||file.size>35*1024*1024)throw Error('Alege o fotografie de maximum 35 MB.');
+ const url=URL.createObjectURL(file);
+ try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(Error('Încearcă o poză JPEG sau PNG.'));img.src=url});const c=document.createElement('canvas'),ctx=c.getContext('2d',{alpha:false});
+ for(const edge of [900,720,540,400]){let scale=Math.min(1,edge/Math.max(img.naturalWidth,img.naturalHeight));c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);for(let q of [.82,.68,.5,.4]){let s=c.toDataURL('image/jpeg',q);if(s.length<=260000&&s.startsWith('data:image/jpeg;base64,'))return s}}throw Error('Poza este prea mare după comprimare.');
+ }finally{URL.revokeObjectURL(url)}
+}
+async function loadGuest(){
+ const target=doc(db,'guestLinks',invite),snap=await getDoc(target);
+ if(!snap.exists()||!snap.data().active)throw Error('Invitația nu este disponibilă.');
+ const d=snap.data();$('guest').hidden=false;document.documentElement.style.setProperty('--accent',/^#[0-9a-f]{6}$/i.test(d.color)?d.color:'#b9788b');text('gTitle',d.title);text('gName','Dragă '+d.guestName+',');text('gMessage',d.message);text('gDate',d.date+' · '+d.time);text('gVenue',d.venue);text('gTable',d.table?'Masa ta: '+d.table:'');$('gTable').hidden=!d.table;$('galleryCard').hidden=!d.gallery;$('rsvpCard').hidden=(d.rsvpUntil?.toMillis()||0)<Date.now();text('gDeadline','Termen de răspuns: '+d.rsvpUntil?.toDate().toLocaleDateString('ro-RO'));$('response').value=['yes','no'].includes(d.response)?d.response:'';$('meal').value=d.meal||'Normal';$('allergies').value=d.allergies||'';msg('');
+ bind('submitRSVP',async()=>{let response=$('response').value;if(!['yes','no'].includes(response))throw Error('Alege un răspuns.');await updateDoc(target,{response,meal:$('meal').value||'Normal',allergies:$('allergies').value.trim().slice(0,300),rsvpAt:serverTimestamp()});text('rsvpStatus','Mulțumim! Răspunsul tău a fost salvat.')},'rsvpStatus');
+ bind('upload',async()=>{if(!$('photoConsent').checked)throw Error('Confirmă că dorești să trimiți fotografia.');let f=$('guestPhoto').files[0];if(!f)throw Error('Selectează o fotografie.');const data=await jpg(f),slot=$('slot').value;await setDoc(doc(db,'guestLinks',invite,'uploads',slot),{data,name:String(f.name||'Fotografie').slice(0,120),uploadedAt:serverTimestamp()});$('guestPhoto').value='';$('photoConsent').checked=false;text('uploadStatus','Fotografia a fost trimisă!')},'uploadStatus');
+}
+function card(title,rows){const c=document.createElement('div');c.className='card';const h=document.createElement('h2');h.textContent=title;c.append(h);for(const row of rows){const div=document.createElement('div');div.className='item';const a=document.createElement('b');a.textContent=row[0];div.append(a);if(row[1]){const p=document.createElement('div');p.className='muted pre';p.textContent=row[1];div.append(p)}for(const color of row[2]||[]){if(/^#[0-9a-f]{6}$/i.test(color)){const s=document.createElement('span');s.className='swatch';s.style.background=color;div.append(s)}}c.append(div)}if(!rows.length){let p=document.createElement('p');p.className='muted';p.textContent='Nicio informație publicată încă.';c.append(p)}return c}
+async function loadPortal(){
+ const user=auth.currentUser;if(!user?.emailVerified)throw Error('Verifică adresa de e-mail.');
+ const snap=await getDoc(doc(db,'coupleAccess',couple));if(!snap.exists()||!snap.data().active)throw Error('Acces indisponibil.');
+ const d=snap.data(),s=d.snapshot||{};text('pTitle',s.couple||s.title);text('pDate',[s.date,s.venue].filter(Boolean).join(' · '));$('feedback').value=d.feedback||'';
+ $('pContent').replaceChildren(
+ card('Desfășurător', (s.timeline||[]).slice().sort((a,b)=>a.start.localeCompare(b.start)).map(x=>[x.start+' · '+x.title,[x.location,x.person,x.duration+' minute'].filter(Boolean).join(' · ')])),
+ card('Checklist',(s.checklist||[]).map(x=>[(x.done?'✓ ':'')+x.title,x.due])),
+ card('Mese',(s.tables||[]).map(x=>[x.name+' ('+x.guests.length+'/'+x.capacity+')',x.guests.join(', ')])),
+ card('Furnizori',(s.suppliers||[]).map(x=>[x.name,[x.category,x.status].filter(Boolean).join(' · ')])),
+ card('Idei de decor',(s.ideas||[]).map(x=>[x.title,[x.status,x.style].filter(Boolean).join(' · '),x.colors])),
+ card('Buget sumar',[['Total estimat',money(s.budget?.planned)],['Plătit',money(s.budget?.paid)],['Rest',money(Math.max(0,(+s.budget?.planned||0)-(+s.budget?.paid||0)))]]));
+ $('portalProject').hidden=false;$('portalLogin').hidden=true;$('verify').hidden=true;msg('');
+}
+if(good(invite)&&!couple){try{await loadGuest()}catch(err){msg('Invitația nu este disponibilă sau a expirat. Contactează organizatorul.')}}
+else if(good(couple)&&!invite){
+ $('couple').hidden=false;msg('');
+ bind('signin',async()=>{await signInWithEmailAndPassword(auth,$('email').value.trim().toLowerCase(),$('password').value)});
+ bind('signup',async()=>{let user=await createUserWithEmailAndPassword(auth,$('email').value.trim().toLowerCase(),$('password').value);await sendEmailVerification(user.user);msg('Verifică e-mailul, apoi revino aici.')});
+ bind('reset',async()=>{await sendPasswordResetEmail(auth,$('email').value.trim().toLowerCase());msg('Verifică e-mailul pentru resetare.')});
+ bind('sendVerify',async()=>{if(!auth.currentUser)throw Error('Autentifică-te mai întâi.');await sendEmailVerification(auth.currentUser);msg('Mesaj de verificare trimis.')});
+ bind('recheck',async()=>{if(!auth.currentUser)return;await reload(auth.currentUser);await getIdToken(auth.currentUser,true);if(!auth.currentUser.emailVerified)throw Error('E-mailul nu este verificat încă.');await loadPortal()});
+ bind('logout',()=>signOut(auth));bind('logoutVerify',()=>signOut(auth));bind('refreshPortal',loadPortal);
+ bind('sendFeedback',async()=>{await updateDoc(doc(db,'coupleAccess',couple),{feedback:$('feedback').value.trim().slice(0,2000),feedbackAt:serverTimestamp()});msg('Feedback salvat.')});
+ onAuthStateChanged(auth,async user=>{$('sendVerify').hidden=false;$('recheck').hidden=false;$('portalProject').hidden=true;$('portalLogin').hidden=!!user;$('verify').hidden=!user||user.emailVerified;if(!user){msg('');return}if(!user.emailVerified){msg('Verifică e-mailul ca să accesezi proiectul.');return}try{await loadPortal()}catch(err){msg('Nu ai acces la acest proiect. Verifică dacă folosești e-mailul invitat de organizator.');$('verify').hidden=false; $('sendVerify').hidden=true; $('recheck').hidden=true;}});
+}else msg('Link incomplet. Solicită invitația personală de la organizator.');
+</script></body></html>
