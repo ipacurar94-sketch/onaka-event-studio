@@ -26,12 +26,35 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.room{min-height:420px}.table-node{width:85px;height:85px;font-size:12px}.table-node.rect{width:115px;height:70px}.table-node.square{width:82px;height:82px}th,td{padding:7px 4px}}
 @media print{header,nav,.no-print,footer{display:none!important}body{background:white}.panel{box-shadow:none;border:0}.room{break-inside:avoid}}
+
+#login{overflow-wrap:anywhere}
+.idea-palette{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.idea-swatch{width:37px;height:37px;display:inline-block;border:1px solid #d6c6c2;border-radius:50%;box-shadow:0 1px 3px #0001}
+.palette-inputs{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.palette-inputs label{flex:1;min-width:80px}
+.palette-inputs input{height:44px;padding:4px;cursor:pointer}
+.photo-gallery{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);min-width:0}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:7px;margin:9px 0}
+.photo-item{position:relative;min-width:0;margin:0}
+.photo-thumb{width:100%;height:100px;border:0;padding:0;display:block;overflow:hidden;background:#f2e7e4;color:var(--muted);border-radius:8px;position:relative;cursor:zoom-in}
+.photo-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.photo-delete{position:absolute;right:4px;top:4px;width:30px;height:30px;border-radius:50%;padding:0;background:#fff;color:#9e444d;font-size:18px}
+.photo-caption{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.photo-gallery input[type=file]{font-size:12px;padding:6px;max-width:100%}
+.idea-card{min-width:0;overflow-wrap:anywhere}
+.idea-card p{white-space:pre-wrap;margin:8px 0}
+.idea-card .photo-thumb{height:145px}
+#photoDialog{border:0;border-radius:15px;padding:12px;background:#fff;color:var(--ink);max-width:94vw;max-height:92dvh}
+#photoDialog::backdrop{background:#281d20bb}
+#photoDialog img{display:block;max-width:85vw;max-height:76vh;object-fit:contain;margin:6px auto}
+#photoDialog .row{justify-content:space-between}
+@media(max-width:600px){.idea-card .photo-thumb{height:145px}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body>
 <header><div class="headrow"><div><div class="brand">Onaka · Event Studio</div><h1>Events Studio PRO</h1><p class="sub">Organizează fiecare poveste, de la invitați la ultimul detaliu.</p></div><div class="tag">CREAM · BLUSH · GOLD</div></div></header>
 <div class="panel" id="login"><label>Email<input id="email" type="email"></label><label>Parolă<input id="password" type="password"></label><button id="signin">Autentificare</button><button id="signup">Cont nou</button><button id="reset">Resetare parolă</button></div><div class="panel" id="member" hidden><span id="status"></span><button id="logout">Ieșire</button></div><p id="message" role="status"></p><div id="pay" class="panel" hidden><a href="https://buy.stripe.com/4gMeVd5Jk1QWgPMcvH4wM01" target="_blank" rel="noopener">Abonament anual Stripe</a><button id="request">Solicită activare după plată</button></div><div id="admin" class="panel" hidden><button id="refresh">Cereri abonamente</button><div id="requests"></div></div><div id="studio" hidden><button onclick="if(confirm('Importă datele locale în contul curent?'))window.importLegacy()">Importă date vechi</button><main>
 <nav class="no-print" id="nav">
-<button class="active" data-page="dashboard">Evenimente</button><button data-page="details">Detalii eveniment</button><button data-page="guests">Invitați</button><button data-page="seating">Planul sălii</button><button data-page="suppliers">Furnizori</button><button data-page="calendar">Programări</button><button data-page="budget">Buget</button><button data-page="gifts">Daruri</button><button data-page="reports">Rapoarte & export</button>
+<button class="active" data-page="dashboard">Evenimente</button><button data-page="details">Detalii eveniment</button><button data-page="guests">Invitați</button><button data-page="seating">Planul sălii</button><button data-page="suppliers">Furnizori</button><button data-page="ideas">Idei de decor</button><button data-page="calendar">Programări</button><button data-page="budget">Buget</button><button data-page="gifts">Daruri</button><button data-page="reports">Rapoarte & export</button>
 </nav>
 <section id="dashboard">
 <div class="panel"><div class="row between"><div><h2>Portofoliul meu</h2><div class="muted">Creează un proiect separat pentru fiecare cuplu.</div></div><button class="primary" id="newEvent">+ Eveniment nou</button></div></div>
@@ -57,8 +80,36 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
 <section id="suppliers" class="hidden">
 <div class="panel"><h2>Registrul furnizorilor</h2><p class="muted">Păstrează într-un singur loc contactele, ofertele și stadiul colaborărilor.</p><div class="grid">
 <label>Categorie<select id="vCategory"><option>Formație / DJ</option><option>Fotograf</option><option>Videograf</option><option>Locație</option><option>Decor / Flori</option><option>Cocktail bar</option><option>Candy bar</option><option>Tort</option><option>Artificii / Efecte</option><option>Invitații / Mărturii</option><option>Make-up / Hair</option><option>Transport</option><option>Altele</option></select></label>
-<label>Nume furnizor / firmă<input id="vName" placeholder="Ex. Dream Events"></label><label>Persoană de contact<input id="vContact" placeholder="Nume persoană"></label><label>Telefon<input id="vPhone" type="tel" placeholder="07xx xxx xxx"></label><label>E-mail / Website<input id="vEmail" placeholder="contact@... sau site"></label><label>Ofertă (lei)<input id="vCost" type="number" min="0" step="0.01" placeholder="0"></label><label>Avans plătit (lei)<input id="vPaid" type="number" min="0" step="0.01" placeholder="0"></label><label>Stadiu<select id="vStatus"><option>De contactat</option><option>Ofertă primită</option><option>În negociere</option><option>Rezervat</option><option>Contract semnat</option><option>Renunțat</option></select></label></div><label style="margin-top:10px">Note / servicii incluse<textarea id="vNotes" placeholder="Pachete, condiții, link ofertă, detalii contract..."></textarea></label><div class="form-actions"><button class="primary" id="addSupplier">+ Salvează furnizorul</button></div></div>
+<label>Nume furnizor / firmă<input id="vName" placeholder="Ex. Dream Events"></label><label>Persoană de contact<input id="vContact" placeholder="Nume persoană"></label><label>Telefon<input id="vPhone" type="tel" placeholder="07xx xxx xxx"></label><label>E-mail / Website<input id="vEmail" placeholder="contact@... sau site"></label><label>Ofertă (lei)<input id="vCost" type="number" min="0" step="0.01" placeholder="0"></label><label>Avans plătit (lei)<input id="vPaid" type="number" min="0" step="0.01" placeholder="0"></label><label>Stadiu<select id="vStatus"><option>De contactat</option><option>Ofertă primită</option><option>În negociere</option><option>Rezervat</option><option>Contract semnat</option><option>Renunțat</option></select></label></div><label style="margin-top:10px">Note / servicii incluse<textarea id="vNotes" placeholder="Pachete, condiții, link ofertă, detalii contract..."></textarea></label><div class="form-actions"><label style="flex-basis:100%">Fotografii ale serviciilor (opțional)<input id="vPhotosNew" type="file" accept="image/*" multiple></label><button class="primary" id="addSupplier">+ Salvează furnizorul</button></div></div>
 <div class="panel"><div class="row between"><h3>Furnizori salvați</h3><span class="tag" id="supplierCount">0 furnizori</span></div><div id="supplierRows" class="cards"></div></div>
+</section>
+
+<section id="ideas" class="hidden">
+<div class="panel">
+  <h2>Idei de decor</h2>
+  <div class="grid">
+    <label>Numele ideii<input id="ideaTitle" maxlength="160" placeholder="Ex. Prezidiu cu flori roz pudrat"></label>
+    <label>Categorie<select id="ideaCategory"><option>Paletă de culori</option><option>Flori și aranjamente</option><option>Prezidiu</option><option>Mese și centre de masă</option><option>Ceremonie</option><option>Photo corner</option><option>Iluminat</option><option>Candy bar</option><option>Invitații și papetărie</option><option>Mărturii</option><option>Altele</option></select></label>
+    <label>Stadiu<select id="ideaStatus"><option>Inspirație</option><option>De discutat</option><option>Aprobată</option><option>Comandată</option></select></label>
+    <label>Flori / materiale<input id="ideaFlowers" maxlength="300" placeholder="Ex. Bujori, frezii, catifea"></label>
+  </div>
+  <div class="palette-inputs" style="margin-top:12px">
+    <label>Culoare principală<input id="ideaColor1" type="color" value="#f0cbd2"></label>
+    <label>Culoare secundară<input id="ideaColor2" type="color" value="#f5eee4"></label>
+    <label>Accent<input id="ideaColor3" type="color" value="#b69a67"></label>
+  </div>
+  <label style="margin-top:10px">Model / stil / detalii<textarea id="ideaStyle" maxlength="1500" placeholder="Ex. Romantic, drapaje, vaze aurii, lumânări..."></textarea></label>
+  <label>Notițe<textarea id="ideaNotes" maxlength="1500" placeholder="Preferințe, măsuri, buget orientativ..."></textarea></label>
+  <label>Link de inspirație (opțional)<input id="ideaLink" type="url" maxlength="1000" placeholder="https://..."></label>
+  <label>Poze de inspirație<input id="ideaPhotos" type="file" accept="image/*" multiple></label>
+  <div class="form-actions"><button class="primary" id="saveIdea">+ Adaugă ideea</button><button id="cancelIdea" hidden>Anulează editarea</button></div>
+  <p class="muted">Adaugă până la 12 fotografii la fiecare idee; pozele sunt comprimate pentru salvare online.</p>
+</div>
+<div class="panel">
+  <div class="row between"><h3>Inspirația evenimentului</h3><span class="tag" id="ideasCount">0 idei</span></div>
+  <label>Caută idei<input id="ideaSearch" type="search" placeholder="Culoare, flori, categorie..."></label>
+  <div id="ideaCards" class="cards" style="margin-top:10px"></div>
+</div>
 </section>
 <section id="calendar" class="hidden">
 <div class="panel"><h2>Programări și termene</h2><p class="muted">Adaugă întâlniri, degustări, probe, plăți și alte termene. Elementele apropiate sunt evidențiate automat.</p><div class="grid">
@@ -74,7 +125,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
 <div class="panel"><h2>Rapoarte eveniment</h2><div id="reportSummary"></div><div class="row no-print" style="margin-top:14px"><button class="primary" id="printPlan">Printează / Salvează PDF</button><button id="csvExport">Exportă invitați CSV</button><button id="jsonExport">Descarcă proiect JSON</button><label style="max-width:220px">Importă proiect JSON<input id="jsonImport" type="file" accept=".json,application/json"></label></div></div>
 <div class="panel"><h3>Lista invitaților pe mese</h3><div id="byTable"></div></div><div class="panel"><h3>Invitați fără loc alocat</h3><div id="unassigned"></div></div>
 </section>
-</main></div><footer>ONAKA WEDDING PLANNER · Proiectele contului sunt salvate în Firebase. Exportă periodic o copie de siguranță. Vederea 3D este o reprezentare vizuală CSS.</footer><div id="toast" class="toast hidden"></div>
+</main></div><dialog id="photoDialog"><div class="row"><strong id="photoDialogName">Fotografie</strong><button id="photoDialogClose">Închide</button></div><img id="photoDialogImage" alt="Fotografie mărită"></dialog><footer>ONAKA WEDDING PLANNER · Proiectele contului sunt salvate în Firebase. Exportă periodic o copie de siguranță. Vederea 3D este o reprezentare vizuală CSS.</footer><div id="toast" class="toast hidden"></div>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);let db={events:[]},active=null,selectedGuest=null,selectedObj=null,drag=null;
@@ -83,11 +134,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2300)}
 function persist(){if(window.onakaSave){window.onakaSave(db);return}try{localStorage.setItem('onakaWeddingPlanner_v1',JSON.stringify(db));}catch(e){toast('Spațiu de salvare indisponibil. Exportă proiectul JSON.');}}
 function load(){try{let x=JSON.parse(localStorage.getItem('onakaWeddingPlanner_v1')||'null');if(x&&Array.isArray(x.events))db=x;}catch(e){}}
-function ev(){let e=db.events.find(x=>x.id===active);if(e){e.suppliers??=[];e.appointments??=[];e.expenses??=[];e.guests??=[];e.tables??=[];e.decor??=[];}return e}
+function ev(){let e=db.events.find(x=>x.id===active);if(e){e.suppliers??=[];e.appointments??=[];e.expenses??=[];e.guests??=[];e.tables??=[];e.decor??=[];e.ideas??=[];}return e}
 function ensure(){if(!ev()){toast('Creează sau selectează un eveniment mai întâi.');page('dashboard');return false}return true}
-function page(p){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==p));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(p==='dashboard')renderDashboard();if(p==='details')fillDetails();if(p==='guests')renderGuests();if(p==='seating')renderSeating();if(p==='suppliers')renderSuppliers();if(p==='calendar')renderCalendar();if(p==='budget')renderBudget();if(p==='reports')renderReports();if(p==='gifts')renderGifts()}
+function page(p){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==p));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(p==='dashboard')renderDashboard();if(p==='details')fillDetails();if(p==='guests')renderGuests();if(p==='seating')renderSeating();if(p==='suppliers')renderSuppliers();if(p==='ideas')renderIdeas();if(p==='calendar')renderCalendar();if(p==='budget')renderBudget();if(p==='reports')renderReports();if(p==='gifts')renderGifts()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.page!=='dashboard'&&!ensure())return;page(b.dataset.page)});
-function createEvent(){let e={id:uid(),title:'Nuntă nouă',couple:'',date:'',venue:'',city:'',estimate:0,notes:'',guests:[],tables:[],decor:[],suppliers:[],appointments:[],expenses:[]};db.events.push(e);active=e.id;persist();page('details');toast('Proiect creat. Completează detaliile.')}
+function createEvent(){let e={id:uid(),title:'Nuntă nouă',couple:'',date:'',venue:'',city:'',estimate:0,notes:'',guests:[],tables:[],decor:[],suppliers:[],appointments:[],expenses:[],ideas:[]};db.events.push(e);active=e.id;persist();page('details');toast('Proiect creat. Completează detaliile.')}
 $('newEvent').onclick=createEvent;
 function renderDashboard(){let all=db.events;$('sEvents').textContent=all.length;$('sGuests').textContent=all.reduce((a,e)=>a+e.guests.length,0);$('sTables').textContent=all.reduce((a,e)=>a+e.tables.length,0);$('sAssigned').textContent=all.reduce((a,e)=>a+e.guests.filter(g=>g.tableId).length,0);
 $('eventCards').innerHTML=all.map(e=>`<article class="event-card"><span class="tag">${e.date||'Dată nesetată'}</span><h3>${esc(e.title)}</h3><div class="muted">${esc(e.couple)} · ${esc(e.venue||'Locație nesetată')}</div><p class="muted">${e.guests.length} invitați · ${e.tables.length} mese</p><div class="row"><button class="primary" data-open="${e.id}">Deschide proiectul</button><button class="danger" data-delete="${e.id}">Șterge</button></div></article>`).join('')||'<div class="panel muted">Nu ai încă evenimente. Apasă „Eveniment nou” pentru a începe.</div>';
@@ -145,6 +196,284 @@ $('deleteDecor').onclick=()=>{let e=ev();if(!e.decor.some(d=>d.id===selectedObj)
 const originalGuests=renderGuests;renderGuests=function(){originalGuests();document.querySelectorAll('[data-editguest]').forEach(b=>{let g=ev().guests.find(x=>x.id===b.dataset.editguest),sel=document.createElement('select');for(let r of ['Nespecificat','Femeie','Bărbat','Mire','Mireasă','Naș','Nașă'])sel.add(new Option(r,r));sel.value=g.role||'Nespecificat';sel.onchange=()=>{g.role=sel.value;persist()};b.parentNode.append(sel)})};
 const originalSeating=renderSeating;renderSeating=function(){originalSeating();let e=ev();$('seatGuests').replaceChildren();for(let g of e.guests){let b=document.createElement('button');b.textContent=g.name;b.onclick=()=>{selectedGuest=g.id;toast('Alege masa')};$('seatGuests').append(b)}if(!$('real3d').hidden)window.drawRoom?.(e)};
 $('toggle3d').onclick=()=>{let n=$('real3d');n.hidden=!n.hidden;$('room').hidden=!n.hidden;$('toggle3d').textContent=n.hidden?'Vedere 3D: OFF':'Vedere 3D: ON';renderSeating()};window.roomAction=(kind,id,target,x,y)=>{let e=ev();if(kind==='guest'){let g=e.guests.find(g=>g.id===id),t=e.tables.find(t=>t.id===target);if(g&&t&&(g.tableId===t.id||assigned(t.id).length<t.capacity))g.tableId=t.id;else toast('Alege o masă cu loc liber')}else{let o=[...e.tables,...e.decor].find(o=>o.id===id);if(o){selectedObj=id;if(Number.isFinite(x)){o.x=x;o.y=y}if(kind==='table'&&selectedGuest){let g=e.guests.find(g=>g.id===selectedGuest);if(g&&(g.tableId===id||assigned(id).length<o.capacity)){g.tableId=id;selectedGuest=null}}}}persist();renderSeating()};
+// Fotografii și panoul de inspirație: fișierele foto sunt documente Firestore separate.
+const MAX_PHOTOS=12, MAX_PHOTO_BYTES=260000;
+const mediaIdOK=id=>typeof id==='string'&&/^media_[a-z0-9_-]{6,80}$/i.test(id);
+const validPhoto=p=>p&&mediaIdOK(p.id);
+const photoList=record=>Array.isArray(record.photos)?record.photos:(record.photos=[]);
+const allPhotoRecords=e=>[...(Array.isArray(e.suppliers)?e.suppliers:[]),...(Array.isArray(e.ideas)?e.ideas:[])];
+const photoIds=e=>[...new Set(allPhotoRecords(e).flatMap(r=>photoList(r).filter(validPhoto).map(p=>p.id)))];
+const photoInUse=id=>db.events.some(e=>photoIds(e).includes(id));
+const makeMediaId=()=> 'media_'+(globalThis.crypto?.randomUUID?.()||uid()+uid());
+const validData=s=>typeof s==='string'&&s.length<=MAX_PHOTO_BYTES&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(s);
+const uploads=new WeakSet();
+function currentMedia(){
+  const api=window.onakaMedia,owner=api?.owner();
+  if(!api||!owner)throw Error('Conectează-te pentru a salva fotografii.');
+  return {api,owner};
+}
+function liveTarget(e,r,owner){
+  return db.events.includes(e)&&allPhotoRecords(e).includes(r)&&window.onakaMedia?.owner()===owner;
+}
+async function compressPhoto(file){
+  if(file.size>35*1024*1024)throw Error('Fotografia depășește 35 MB.');
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();
+    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Format de imagine incompatibil. Încearcă JPEG sau PNG.'));img.src=url});
+    if(!img.naturalWidth||!img.naturalHeight)throw Error('Fotografie invalidă.');
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+    if(!ctx)throw Error('Browserul nu poate procesa fotografia.');
+    for(let edge of [900,720,540,400]){
+      const scale=Math.min(1,edge/Math.max(img.naturalWidth,img.naturalHeight));
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      for(let quality of [.84,.72,.58,.43]){
+        const data=canvas.toDataURL('image/jpeg',quality);
+        if(validData(data)){canvas.width=1;canvas.height=1;return data}
+      }
+    }
+    throw Error('Fotografia nu poate fi comprimată suficient.');
+  }finally{URL.revokeObjectURL(url)}
+}
+function refreshPhotos(e){
+  if(ev()!==e)return;
+  if(!$('suppliers').classList.contains('hidden'))renderSuppliers();
+  if(!$('ideas').classList.contains('hidden'))renderIdeas();
+}
+async function addPhotos(e,r,files){
+  if(!files.length)return;
+  if(uploads.has(r))return toast('Așteaptă să se termine încărcarea.');
+  let api,owner;
+  try{({api,owner}=currentMedia())}catch(err){return toast(err.message)}
+  const remaining=Math.max(0,MAX_PHOTOS-photoList(r).length);
+  if(!remaining)return toast('Ai atins limita de 12 fotografii.');
+  uploads.add(r);
+  let count=0,errors=[];
+  if(files.length>remaining)errors.push('Au fost selectate prea multe fotografii (maxim 12 per element).');
+  try{
+    for(const f of files.slice(0,remaining)){
+      let inserted=null;
+      try{
+        if(!liveTarget(e,r,owner))throw Error('Proiectul sau sesiunea s-a schimbat.');
+        const data=await compressPhoto(f),id=makeMediaId(),name=String(f.name||'Fotografie').slice(0,120);
+        await api.put(id,data,owner);inserted=id;
+        if(!liveTarget(e,r,owner)){await api.remove(id,owner).catch(()=>{});throw Error('Proiectul sau sesiunea s-a schimbat.')}
+        photoList(r).push({id,name});inserted=null;count++;persist();
+      }catch(err){
+        if(inserted)await api.remove(inserted,owner).catch(()=>{});
+        errors.push(err.message||'Încărcare nereușită.');
+      }
+    }
+  }finally{
+    uploads.delete(r);refreshPhotos(e);
+    toast((count?count+' foto salvate. ':'')+(errors[0]||'Fotografii adăugate.'));
+  }
+}
+async function cleanupPhotos(ids,owner){
+  const api=window.onakaMedia;
+  if(!api||api.owner()!==owner)return;
+  let failed=0;
+  for(const id of new Set(ids)){
+    if(photoInUse(id))continue;
+    try{await api.remove(id,owner)}catch{failed++}
+  }
+  if(failed)toast('Unele fotografii nu au putut fi șterse din cloud.');
+}
+function gallery(container,e,r){
+  const box=document.createElement('div');box.className='photo-gallery';
+  const heading=document.createElement('div');heading.className='row between';
+  const title=document.createElement('b');title.textContent='Fotografii';heading.append(title);
+  const number=document.createElement('small');number.className='muted';number.textContent=photoList(r).filter(validPhoto).length+'/'+MAX_PHOTOS;heading.append(number);box.append(heading);
+  const grid=document.createElement('div');grid.className='photo-grid';box.append(grid);
+  const api=window.onakaMedia,owner=api?.owner();
+  for(const p of photoList(r).filter(validPhoto)){
+    const item=document.createElement('figure');item.className='photo-item';
+    const preview=document.createElement('button');preview.type='button';preview.className='photo-thumb';preview.textContent='Se încarcă…';
+    preview.setAttribute('aria-label','Mărește '+(p.name||'fotografia'));
+    const remove=document.createElement('button');remove.type='button';remove.className='photo-delete';remove.textContent='×';remove.setAttribute('aria-label','Șterge fotografia');
+    remove.onclick=async()=>{
+      if(!confirm('Ștergi această fotografie?'))return;
+      r.photos=photoList(r).filter(x=>x.id!==p.id);persist();refreshPhotos(e);await cleanupPhotos([p.id],owner);
+    };
+    const caption=document.createElement('figcaption');caption.className='photo-caption';caption.textContent=p.name||'Fotografie';
+    item.append(preview,remove,caption);grid.append(item);
+    const load=()=>{
+      if(!api||!owner){preview.textContent='Fotografie indisponibilă';return}
+      api.get(p.id,owner).then(data=>{
+        if(!preview.isConnected||api.owner()!==owner)return;
+        if(!validData(data)){preview.textContent='Fotografie indisponibilă';return}
+        const img=document.createElement('img');img.alt=p.name||'Fotografie';img.src=data;preview.replaceChildren(img);
+        preview.onclick=()=>{$('photoDialogName').textContent=p.name||'Fotografie';$('photoDialogImage').src=data;$('photoDialog').showModal()};
+      }).catch(()=>{if(preview.isConnected)preview.textContent='Nu s-a încărcat'});
+    };
+    if('IntersectionObserver' in window){
+      const io=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting)){io.disconnect();load()}},{rootMargin:'150px'});
+      io.observe(preview);setTimeout(()=>{if(!preview.isConnected)io.disconnect()},5000);
+    }else load();
+  }
+  const input=document.createElement('input');input.type='file';input.accept='image/*';input.multiple=true;input.disabled=uploads.has(r)||photoList(r).length>=MAX_PHOTOS;
+  const label=document.createElement('label');label.textContent='Adaugă fotografii';label.append(input);box.append(label);
+  input.onchange=async()=>{const files=Array.from(input.files);input.value='';input.disabled=true;await addPhotos(e,r,files);if(input.isConnected)input.disabled=photoList(r).length>=MAX_PHOTOS};
+  container.append(box);
+}
+$('photoDialogClose').onclick=()=>$('photoDialog').close();
+$('photoDialog').addEventListener('close',()=>$('photoDialogImage').removeAttribute('src'));
+
+// Extinde registrul de furnizori fără a înlocui câmpurile originale.
+const oldRenderSuppliers=renderSuppliers;
+renderSuppliers=function(){
+  oldRenderSuppliers();
+  const e=ev();if(!e)return;
+  for(const b of $('supplierRows').querySelectorAll('[data-vdel]')){
+    const v=e.suppliers.find(x=>x.id===b.dataset.vdel),card=b.closest('.event-card');if(!v||!card)continue;
+    gallery(card,e,v);
+    b.onclick=async()=>{if(!confirm('Ștergi furnizorul și fotografiile lui?'))return;const ids=photoList(v).filter(validPhoto).map(p=>p.id),owner=window.onakaMedia?.owner();e.suppliers=e.suppliers.filter(x=>x.id!==v.id);persist();renderSuppliers();await cleanupPhotos(ids,owner)};
+  }
+};
+const oldAddSupplier=$('addSupplier').onclick;
+$('addSupplier').onclick=async()=>{
+  if(!ensure())return;
+  const e=ev(),count=e.suppliers.length,files=Array.from($('vPhotosNew').files);
+  oldAddSupplier();
+  if(e.suppliers.length===count)return;
+  $('vPhotosNew').value='';
+  if(files.length)await addPhotos(e,e.suppliers[e.suppliers.length-1],files);
+};
+
+// Moodboard independent pentru fiecare nuntă.
+let editingIdea=null,ideaEvent=null;
+const ideaFields=['ideaTitle','ideaFlowers','ideaStyle','ideaNotes','ideaLink'];
+function resetIdeaForm(){
+  editingIdea=null;ideaFields.forEach(id=>$(id).value='');
+  $('ideaCategory').selectedIndex=0;$('ideaStatus').selectedIndex=0;
+  ['#f0cbd2','#f5eee4','#b69a67'].forEach((c,i)=>$('ideaColor'+(i+1)).value=c);
+  $('ideaPhotos').value='';$('saveIdea').textContent='+ Adaugă ideea';$('cancelIdea').hidden=true;
+}
+const hexColor=c=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c)?c:'#f0cbd2';
+const safeLink=s=>{try{const u=new URL(String(s||''));return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
+function renderIdeas(){
+  if(!ensure())return;
+  const e=ev();
+  if(ideaEvent!==e.id){ideaEvent=e.id;resetIdeaForm();$('ideaSearch').value=''}
+  const q=$('ideaSearch').value.trim().toLocaleLowerCase('ro'),list=e.ideas.filter(x=>[x.title,x.category,x.flowers,x.style,x.notes,x.status,...(Array.isArray(x.colors)?x.colors:[])].join(' ').toLocaleLowerCase('ro').includes(q));
+  $('ideasCount').textContent=e.ideas.length+' idei';
+  $('ideaCards').innerHTML=list.map(x=>'<article class="event-card idea-card" data-idea-card="'+esc(x.id)+'"><div class="row between"><span class="tag">'+esc(x.category)+'</span><span class="muted">'+esc(x.status)+'</span></div><h3 style="margin-top:10px">'+esc(x.title)+'</h3><div class="idea-palette">'+(Array.isArray(x.colors)?x.colors:[]).map(c=>'<span class="idea-swatch" title="'+hexColor(c)+'" style="background:'+hexColor(c)+'"></span>').join('')+'</div>'+(x.flowers?'<p><b>Flori / materiale:</b> '+esc(x.flowers)+'</p>':'')+(x.style?'<p><b>Model:</b> '+esc(x.style)+'</p>':'')+(x.notes?'<p><b>Notițe:</b> '+esc(x.notes)+'</p>':'')+(safeLink(x.link)?'<p><a target="_blank" rel="noopener noreferrer" href="'+esc(safeLink(x.link))+'">Deschide inspirația</a></p>':'')+'<div class="row"><button data-idea-edit="'+esc(x.id)+'">Editează</button><button class="danger" data-idea-delete="'+esc(x.id)+'">Șterge</button></div></article>').join('')||'<p class="muted">'+(q?'Nu există idei pentru această căutare.':'Adaugă prima idee de decor folosind formularul.')+'</p>';
+  for(const card of $('ideaCards').querySelectorAll('[data-idea-card]')){
+    const x=e.ideas.find(v=>String(v.id)===card.dataset.ideaCard);if(!x)continue;
+    gallery(card,e,x);
+    card.querySelector('[data-idea-edit]').onclick=()=>{
+      editingIdea=x.id;$('ideaTitle').value=x.title||'';$('ideaCategory').value=x.category||'Altele';$('ideaStatus').value=x.status||'Inspirație';$('ideaFlowers').value=x.flowers||'';$('ideaStyle').value=x.style||'';$('ideaNotes').value=x.notes||'';$('ideaLink').value=x.link||'';
+      (x.colors||[]).slice(0,3).forEach((c,i)=>$('ideaColor'+(i+1)).value=hexColor(c));$('ideaPhotos').value='';
+      $('saveIdea').textContent='Salvează modificările';$('cancelIdea').hidden=false;$('ideaTitle').scrollIntoView({behavior:'smooth',block:'center'});
+    };
+    card.querySelector('[data-idea-delete]').onclick=async()=>{
+      if(!confirm('Ștergi această idee și fotografiile ei?'))return;
+      const ids=photoList(x).filter(validPhoto).map(p=>p.id),owner=window.onakaMedia?.owner();
+      e.ideas=e.ideas.filter(v=>v.id!==x.id);if(editingIdea===x.id)resetIdeaForm();persist();renderIdeas();await cleanupPhotos(ids,owner);
+    };
+  }
+}
+$('ideaSearch').oninput=renderIdeas;
+$('cancelIdea').onclick=resetIdeaForm;
+$('saveIdea').onclick=async()=>{
+  if(!ensure())return;
+  const e=ev(),title=$('ideaTitle').value.trim(),link=$('ideaLink').value.trim();
+  if(!title)return toast('Scrie denumirea ideii.');
+  if(link&&!safeLink(link))return toast('Introdu un link complet http:// sau https://.');
+  const files=Array.from($('ideaPhotos').files);
+  let r=e.ideas.find(x=>x.id===editingIdea);
+  if(!r){r={id:uid(),photos:[]};e.ideas.push(r)}
+  Object.assign(r,{title,category:$('ideaCategory').value,status:$('ideaStatus').value,flowers:$('ideaFlowers').value.trim(),style:$('ideaStyle').value.trim(),notes:$('ideaNotes').value.trim(),link,colors:[1,2,3].map(i=>hexColor($('ideaColor'+i).value))});
+  persist();resetIdeaForm();renderIdeas();toast('Idee salvată.');if(files.length)await addPhotos(e,r,files);
+};
+
+// Curățarea fotografiilor când se șterge un proiect întreg.
+const oldRenderDashboard=renderDashboard;
+renderDashboard=function(){
+  oldRenderDashboard();
+  for(const b of $('eventCards').querySelectorAll('[data-delete]')){
+    b.onclick=async()=>{if(!confirm('Ștergi definitiv acest proiect și fotografiile lui?'))return;const e=db.events.find(x=>x.id===b.dataset.delete);if(!e)return;const ids=photoIds(e),owner=window.onakaMedia?.owner();db.events=db.events.filter(x=>x!==e);if(active===e.id)active=null;persist();renderDashboard();await cleanupPhotos(ids,owner)};
+  }
+};
+
+// Export/Import include și fișierele foto, nu doar referințele.
+$('jsonExport').onclick=async()=>{
+  const e=ev();if(!e)return;
+  const copy=JSON.parse(JSON.stringify(e)),ids=photoIds(copy);let backup={};
+  $('jsonExport').disabled=true;
+  try{
+    if(ids.length){
+      const {api,owner}=currentMedia();
+      for(const id of ids){const data=await api.get(id,owner);if(!validData(data))throw Error('O fotografie nu este disponibilă.');backup[id]=data}
+      copy.onakaPhotoBackup=backup;
+    }
+    download('onaka-proiect-'+(copy.title||'nunta').replace(/[^a-z0-9]/gi,'-')+'.json',JSON.stringify(copy,null,2),'application/json');
+  }catch(err){
+    if(confirm('Nu am putut include toate pozele. Exporți doar datele proiectului, fără fotografii?')){
+      for(const r of allPhotoRecords(copy))r.photos=[];
+      delete copy.onakaPhotoBackup;
+      download('onaka-proiect-fara-foto.json',JSON.stringify(copy,null,2),'application/json');
+    }
+  }finally{$('jsonExport').disabled=false}
+};
+$('jsonImport').onchange=async event=>{
+  const input=event.target,f=input.files[0];if(!f)return;
+  let api,owner,created=[];input.disabled=true;
+  try{
+    const obj=JSON.parse(await f.text());
+    if(!obj||!Array.isArray(obj.guests)||!Array.isArray(obj.tables))throw Error('Fișier JSON invalid.');
+    const backup=obj.onakaPhotoBackup;delete obj.onakaPhotoBackup;
+    const records=allPhotoRecords(obj),map=new Map(),sessionDb=db;
+    if(photoIds(obj).length&&backup&&typeof backup==='object'){
+      ({api,owner}=currentMedia());
+      for(const id of photoIds(obj)){
+        const data=backup[id];if(!validData(data))throw Error('Backupul conține o fotografie invalidă sau lipsă.');
+        const next=makeMediaId();await api.put(next,data,owner);created.push(next);map.set(id,next);
+      }
+      for(const r of records)r.photos=photoList(r).filter(validPhoto).map(p=>({id:map.get(p.id),name:String(p.name||'Fotografie').slice(0,120)}));
+    }else if(photoIds(obj).length){
+      // Referințele fără fișier imagine atașat nu sunt un backup portabil.
+      if(!confirm('Proiectul conține doar referințe foto, fără imagini. Importăm fără fotografii?'))return;
+      for(const r of records)r.photos=[];
+    }
+    if(db!==sessionDb||(owner&&window.onakaMedia?.owner()!==owner))throw Error('Sesiunea s-a schimbat.');
+    obj.id=uid();db.events.push(obj);created=[];active=obj.id;persist();page('details');toast('Proiect importat.');
+  }catch(err){if(api)for(const id of created)await api.remove(id,owner).catch(()=>{});toast(err.message||'Fișier JSON invalid.')}
+  finally{input.value='';input.disabled=false}
+};
+
 window.onakaLoad=v=>{db=v&&Array.isArray(v.events)?v:{events:[]};active=db.events[0]?.id||null;page('dashboard')};window.importLegacy=()=>{let old=JSON.parse(localStorage.getItem('onakaWeddingPlanner_v1')||'{"events":[]}');let standalone=JSON.parse(localStorage.getItem('onaka_event_studio_3d_v2')||'null');if(standalone)old.events.push({...standalone,id:'legacy-room',title:'Sală importată',decor:standalone.decor.map(d=>({...d,label:d.label||d.name}))});for(let e of old.events)if(!db.events.some(x=>x.id===e.id))db.events.push(e);persist();page('dashboard')};renderDashboard();
 })();
-</script><script type="module" src="room.js"></script><script type="module" src="firebase-app.js"></script></body></html>
+</script><script type="module" src="room.js"></script><script type="module" src="firebase-app.js"></script><script type="module">
+// Reutilizează exact aplicația Firebase inițializată de firebase-app.js.
+import './firebase-app.js';
+import {getAuth} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,doc,setDoc,getDoc,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const auth=getAuth(),fs=getFirestore(),cache=new Map();
+const owner=()=>auth.currentUser?.uid||null;
+const validId=id=>typeof id==='string'&&/^media_[a-z0-9_-]{6,80}$/i.test(id);
+function ref(id,uid){
+  if(!uid||uid!==owner()||!validId(id))throw Error('Sesiune sau fotografie invalidă.');
+  return doc(fs,'users',uid,'projects',id);
+}
+function storeCache(key,data){cache.set(key,data);if(cache.size>32)cache.delete(cache.keys().next().value)}
+window.onakaMedia={
+  owner,
+  async put(id,data,uid){
+    if(typeof data!=='string'||data.length>260000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(data))throw Error('Imagine prea mare sau invalidă.');
+    // Nu se utilizează Firebase Storage; documentul media se supune regulilor proiectului.
+    await setDoc(ref(id,uid),{kind:'onaka-photo',data});if(uid===owner())storeCache(uid+'/'+id,data);
+  },
+  async get(id,uid){
+    const target=ref(id,uid),key=uid+'/'+id;if(cache.has(key))return cache.get(key);
+    const snap=await getDoc(target);if(uid!==owner())throw Error('Sesiunea s-a schimbat.');
+    const data=snap.exists()&&snap.data().kind==='onaka-photo'?snap.data().data:null;if(data)storeCache(key,data);return data;
+  },
+  async remove(id,uid){await deleteDoc(ref(id,uid));cache.delete(uid+'/'+id)}
+};
+auth.onAuthStateChanged(()=>cache.clear());
+
+</script></body></html>
