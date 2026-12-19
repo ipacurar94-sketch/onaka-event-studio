@@ -49,10 +49,49 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
 #photoDialog img{display:block;max-width:85vw;max-height:76vh;object-fit:contain;margin:6px auto}
 #photoDialog .row{justify-content:space-between}
 @media(max-width:600px){.idea-card .photo-thumb{height:145px}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#pay{max-width:950px;margin:12px auto}
+#pay .subscription-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+#pay .subscription-card{min-width:0;background:#fdfaf7;border:1px solid var(--line);border-radius:14px;padding:17px}
+#pay .subscription-price{font:500 32px Georgia,serif;color:#9b6176;margin:11px 0 3px}
+#pay .subscription-period{font-size:14px;color:var(--muted)}
+#pay .subscription-action{display:block;text-align:center;padding:11px 8px;border-radius:9px;color:white;background:var(--pink);text-decoration:none;font-weight:600;margin-top:12px}
+#pay .subscription-action:hover{background:#a9687c}
+#pay .subscription-action:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#pay .trial-details{background:#f8efeb;border-radius:9px;padding:12px;margin:12px 0}
+#trialRequestList .trial-card{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+@media(max-width:600px){#pay .subscription-grid{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header><div class="headrow"><div><div class="brand">Onaka · Event Studio</div><h1>Events Studio PRO</h1><p class="sub">Organizează fiecare poveste, de la invitați la ultimul detaliu.</p></div><div class="tag">CREAM · BLUSH · GOLD</div></div></header>
-<div class="panel" id="login"><label>Email<input id="email" type="email"></label><label>Parolă<input id="password" type="password"></label><button id="signin">Autentificare</button><button id="signup">Cont nou</button><button id="reset">Resetare parolă</button></div><div class="panel" id="member" hidden><span id="status"></span><button id="logout">Ieșire</button></div><p id="message" role="status"></p><div id="pay" class="panel" hidden><a href="https://buy.stripe.com/4gMeVd5Jk1QWgPMcvH4wM01" target="_blank" rel="noopener">Abonament anual Stripe</a><button id="request">Solicită activare după plată</button></div><div id="admin" class="panel" hidden><button id="refresh">Cereri abonamente</button><div id="requests"></div></div><div id="studio" hidden><button onclick="if(confirm('Importă datele locale în contul curent?'))window.importLegacy()">Importă date vechi</button><main>
+<div class="panel" id="login"><label>Email<input id="email" type="email"></label><label>Parolă<input id="password" type="password"></label><button id="signin">Autentificare</button><button id="signup">Cont nou</button><button id="reset">Resetare parolă</button></div><div class="panel" id="member" hidden><span id="status"></span><button id="logout">Ieșire</button></div><p id="message" role="status"></p><div id="pay" class="panel" hidden>
+<h2>Alege abonamentul ONAKA PRO</h2>
+<p class="muted">7 zile de probă gratuite, cu acces la toate funcțiile. Ai nevoie de un card valid pentru abonamentul recurent.</p>
+<div class="subscription-grid">
+<article class="subscription-card">
+  <span class="tag">7 zile gratuite</span><h3 style="margin-top:12px">Abonament lunar</h3>
+  <div class="subscription-price">36,30 lei <span class="subscription-period">/ lună</span></div>
+  <p class="muted">30 lei + 6,30 lei TVA (pentru România)</p>
+  <p><b>0 lei astăzi</b> · Prima plată după perioada de probă.</p>
+  <a class="subscription-action" href="https://buy.stripe.com/7sYaEXb3EfHMeHEfHT4wM02" target="_blank" rel="noopener noreferrer">Începe proba lunară</a>
+</article>
+<article class="subscription-card">
+  <span class="tag">7 zile gratuite</span><h3 style="margin-top:12px">Abonament anual</h3>
+  <div class="subscription-price">350,90 lei <span class="subscription-period">/ an</span></div>
+  <p class="muted">290 lei + 60,90 lei TVA (pentru România)</p>
+  <p><b>0 lei astăzi</b> · Prima plată după perioada de probă.</p>
+  <a class="subscription-action" href="https://buy.stripe.com/9B69AT8Vw5380QObrD4wM04" target="_blank" rel="noopener noreferrer">Începe proba anuală</a>
+</article>
+</div>
+<div class="trial-details"><b>Cum se activează accesul</b><ol style="padding-left:22px;margin:8px 0">
+<li>Deschide opțiunea dorită și folosește aceeași adresă de e-mail ca în contul ONAKA.</li>
+<li>Finalizează înregistrarea abonamentului în Stripe, apoi revino aici.</li>
+<li>Apasă butonul de mai jos. Administratorul verifică abonamentul și activează manual accesul până la data confirmată în Stripe.</li></ol>
+<p class="muted">Abonamentul se reînnoiește automat conform condițiilor Stripe dacă nu îl anulezi. Pentru a evita prima plată, anulează înainte de expirarea probei, conform informațiilor din Stripe. Suma exactă și data debitării sunt afișate la finalizarea abonamentului; taxele pot depinde de țara și datele de facturare. După probă, accesul plătit se confirmă manual.</p></div>
+<button class="primary" id="request">Solicită activarea probei / abonamentului</button>
+</div><div id="admin" class="panel" hidden>
+<div class="row"><button id="refresh">Cereri abonamente plătite</button><button id="trialRefresh">Cereri perioadă de probă</button></div>
+<div id="requests"></div><div id="trialRequestList" hidden></div></div><div id="studio" hidden><button onclick="if(confirm('Importă datele locale în contul curent?'))window.importLegacy()">Importă date vechi</button><main>
 <nav class="no-print" id="nav">
 <button class="active" data-page="dashboard">Evenimente</button><button data-page="details">Detalii eveniment</button><button data-page="guests">Invitați</button><button data-page="seating">Planul sălii</button><button data-page="suppliers">Furnizori</button><button data-page="ideas">Idei de decor</button><button data-page="calendar">Programări</button><button data-page="budget">Buget</button><button data-page="gifts">Daruri</button><button data-page="reports">Rapoarte & export</button>
 </nav>
@@ -451,7 +490,7 @@ window.onakaLoad=v=>{db=v&&Array.isArray(v.events)?v:{events:[]};active=db.event
 // Reutilizează exact aplicația Firebase inițializată de firebase-app.js.
 import './firebase-app.js';
 import {getAuth} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,doc,setDoc,getDoc,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,doc,setDoc,getDoc,deleteDoc,getDocs,collection,serverTimestamp,Timestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const auth=getAuth(),fs=getFirestore(),cache=new Map();
 const owner=()=>auth.currentUser?.uid||null;
 const validId=id=>typeof id==='string'&&/^media_[a-z0-9_-]{6,80}$/i.test(id);
@@ -475,5 +514,75 @@ window.onakaMedia={
   async remove(id,uid){await deleteDoc(ref(id,uid));cache.delete(uid+'/'+id)}
 };
 auth.onAuthStateChanged(()=>cache.clear());
+
+// Păstrează schema cererilor și regulile Firestore existente.
+const ui=id=>document.getElementById(id);
+const showMessage=s=>ui('message').textContent=s;
+ui('request').onclick=async()=>{
+  const uid=owner(),email=auth.currentUser?.email;
+  if(!uid||!email){showMessage('Autentifică-te mai întâi.');return}
+  ui('request').disabled=true;
+  try{
+    await setDoc(doc(fs,'requests',uid),{email,created:serverTimestamp()});
+    if(owner()===uid)showMessage('Cerere trimisă. Administratorul verifică perioada de probă sau plata în Stripe. Revino după confirmare și reîncarcă pagina.');
+  }catch(err){showMessage('Cererea nu a putut fi trimisă: '+err.message)}
+  finally{ui('request').disabled=false}
+};
+async function requireAdmin(uid){
+  if(!uid||uid!==owner())throw Error('Sesiunea s-a schimbat.');
+  const snap=await getDoc(doc(fs,'admins',uid));
+  if(uid!==owner()||!snap.exists())throw Error('Acces de administrator necesar.');
+}
+function dateInputValue(ms){
+  const d=new Date(ms),pad=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+const SEVEN_DAYS=7*24*60*60*1000;
+ui('trialRefresh').onclick=async()=>{
+  const uid=owner(),list=ui('trialRequestList');
+  list.hidden=false;ui('requests').hidden=true;list.replaceChildren();ui('trialRefresh').disabled=true;
+  try{
+    await requireAdmin(uid);
+    const snap=await getDocs(collection(fs,'requests'));
+    if(owner()!==uid)return;
+    const desc=document.createElement('p');desc.className='muted';
+    desc.textContent='Verifică în Stripe că abonamentul clientului este în perioada de probă (trialing). Introdu data și ora exactă a finalului probei, în ora locală a dispozitivului. Nu aproba o probă nouă pentru un abonament deja plătit.';
+    list.append(desc);
+    if(!snap.docs.length){const txt=document.createElement('p');txt.textContent='Nu există cereri.';list.append(txt)}
+    for(const r of snap.docs){
+      const email=String(r.data().email||'');
+      const card=document.createElement('div');card.className='trial-card';
+      const identity=document.createElement('b');identity.textContent=email;
+      const label=document.createElement('label');label.textContent='Expirarea probei în Stripe (data și ora locală)';
+      const input=document.createElement('input');input.type='datetime-local';
+      input.min=dateInputValue(Date.now());input.max=dateInputValue(Date.now()+SEVEN_DAYS);input.required=true;
+      label.append(input);
+      const button=document.createElement('button');button.className='primary';button.textContent='Aprobă perioada de probă';
+      const status=document.createElement('p');status.className='muted';
+      button.onclick=async()=>{
+        const expires=new Date(input.value).getTime(),now=Date.now();
+        if(!Number.isFinite(expires)||expires<=now||expires>now+SEVEN_DAYS){status.textContent='Alege o dată viitoare, în următoarele 7 zile.';return}
+        if(!confirm('Confirmi că ai verificat în Stripe proba activă pentru '+email+' și că expiră la '+new Date(expires).toLocaleString('ro-RO')+'?'))return;
+        button.disabled=true;
+        try{
+          await requireAdmin(uid);
+          const target=doc(fs,'subscriptions',r.id),old=await getDoc(target);
+          if(owner()!==uid)throw Error('Sesiunea s-a schimbat.');
+          const oldUntil=old.data()?.until?.toMillis?.()||0;
+          if(oldUntil>expires)throw Error('Contul are deja acces până la o dată ulterioară; nu îl scurtăm.');
+          await setDoc(target,{until:Timestamp.fromMillis(expires)});
+          status.textContent='Probă aprobată până la '+new Date(expires).toLocaleString('ro-RO')+'.';
+          showMessage('Acces de probă actualizat.');
+        }catch(error){status.textContent='Nu s-a putut aproba: '+error.message}
+        finally{button.disabled=false}
+      };
+      card.append(identity,label,button,status);list.append(card);
+    }
+  }catch(error){showMessage(error.message);list.hidden=true}
+  finally{ui('trialRefresh').disabled=false}
+};
+ui('refresh').addEventListener('click',()=>{ui('trialRequestList').hidden=true;ui('requests').hidden=false});
+auth.onAuthStateChanged(()=>{ui('trialRequestList').replaceChildren();ui('trialRequestList').hidden=true;ui('requests').hidden=false});
+
 
 </script></body></html>
